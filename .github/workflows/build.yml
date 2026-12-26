@@ -13,6 +13,11 @@ on:
 permissions:
   contents: write
 
+# With `bash` named, a failing command in front of `| tee` fails the step.
+defaults:
+  run:
+    shell: bash
+
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -30,7 +35,7 @@ jobs:
 
       - name: Build test copy
         if: ${{ !startsWith(github.ref, 'refs/tags/') }}
-        run: gradle --no-daemon testDebugUnitTest assembleDebug -PversionCode=${{ github.run_number }}
+        run: gradle --no-daemon testDebugUnitTest assembleDebug -PversionCode=${{ github.run_number }} 2>&1 | tee build.log
 
       - uses: actions/upload-artifact@v7
         if: ${{ !startsWith(github.ref, 'refs/tags/') }}
@@ -49,8 +54,13 @@ jobs:
           export KEYSTORE_FILE="$RUNNER_TEMP/release.jks"
           echo "$KEYSTORE_BASE64" | base64 -d > "$KEYSTORE_FILE"
           gradle --no-daemon testDebugUnitTest assembleRelease \
-            -PversionCode=${{ github.run_number }} -PversionName="${GITHUB_REF_NAME#v}"
+            -PversionCode=${{ github.run_number }} -PversionName="${GITHUB_REF_NAME#v}" 2>&1 | tee build.log
           mv app/build/outputs/apk/release/app-release.apk "say-what-you-want-${GITHUB_REF_NAME}.apk"
+
+      # The log is closed to anyone not signed in; these notes are not.
+      - name: Say why the build failed
+        if: failure()
+        run: python3 .github/report-failure.py build.log
 
       - uses: softprops/action-gh-release@v3
         if: startsWith(github.ref, 'refs/tags/v')
