@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The name under the icon. Every other text is in Texts.kt, so the
+         language can be switched inside the app. -->
+    <string name="app_name">Say What You Want</string>
+</resources>
