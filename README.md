@@ -107,6 +107,9 @@ topics, how to install the app, and the game itself for the browser at `/play/`
   `/download` to the newest release, so a new version of the app needs no
   change to the site.
 
+Cloudflare deploys it after a push to `main` that changes `web/`, `Texts.kt` or
+`Theme.kt`; the settings are noted in `web/wrangler.jsonc`.
+
 In `web/`: `npm test` builds the site and tests it, `npm run dev` runs it
 locally. There is nothing to install first.
 
