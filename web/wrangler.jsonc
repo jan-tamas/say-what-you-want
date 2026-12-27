@@ -2,6 +2,12 @@
   // say.tamasoft.net: static pages in dist/ plus a small Worker for the
   // language choice and the download link. `node build.mjs` writes dist/;
   // wrangler runs it before every deploy.
+  //
+  // Cloudflare (Workers Builds) deploys it by itself after a push to main that
+  // changes web/ or one of the app's files the site reads. Set in the
+  // dashboard, under the Worker's Settings > Builds: root directory `web`,
+  // build command `npm test`, deploy command `npx wrangler deploy`, watch
+  // paths `web/*` and the app's Texts.kt and Theme.kt.
   "name": "say-what-you-want",
   "main": "worker/index.mjs",
   "compatibility_date": "2026-09-01",
