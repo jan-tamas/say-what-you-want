@@ -31,6 +31,7 @@ class Texts(
     val rulesButton: String,
     val back: String,
     val rulesTitle: String,
+    val talkingObject: String,
     val rules: List<String>,
     val topicsTitle: String,
     val topics: List<String>,
@@ -80,6 +81,8 @@ val English = Texts(
     rulesButton = "Rules",
     back = "Back",
     rulesTitle = "Rules",
+    talkingObject = "The talking object is anything you can hold in one hand and pass on: " +
+        "a stone, a stick, a wooden spoon. Whoever holds it has the floor.",
     rules = listOf(
         "Only the person holding the talking object speaks.",
         "We do not respond to each other.",
@@ -134,6 +137,8 @@ val Czech = Texts(
     rulesButton = "Pravidla",
     back = "Zpět",
     rulesTitle = "Pravidla",
+    talkingObject = "Mluvící předmět je cokoli, co se dá držet v jedné ruce a předat dál: " +
+        "kámen, klacík, vařečka. Kdo ho drží, má slovo.",
     rules = listOf(
         "Mluví jen ten, kdo má mluvící předmět.",
         "Nereagujeme na sebe.",

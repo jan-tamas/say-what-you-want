@@ -1,0 +1,60 @@
+/* The game in the browser: the app's screens, in the app's Material colours
+   (Theme.kt; what that file leaves out is Material 3's default). */
+:root{color-scheme:light dark;--bg:#fef7ff;--text:#1d1b20;--soft:#49454f;--card:#e3efe0;--line:#79747e;--primary:#2e7d32;--on:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#101a12;--text:#e6e0e9;--soft:#cac4d0;--card:#1c2b1f;--line:#938f99;--primary:#9ccc65;--on:#0e2a10}}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;-webkit-text-size-adjust:100%}
+body{font:400 16px/1.5 Roboto,system-ui,sans-serif;color:var(--text);background:var(--bg)}
+/* Under the status bar of an iPhone's Home Screen app, whose text is white. */
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top);background:var(--green)}
+button{touch-action:manipulation;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.screen{position:fixed;inset:0;max-width:520px;margin-inline:auto;display:flex;flex-direction:column;padding:calc(12px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left))}
+.scroll{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:16px;margin:-4px -4px 12px;padding:4px}
+.scroll>*{flex:none}
+h1{font-size:28px;line-height:36px;font-weight:400}
+h2{font-size:16px;line-height:24px;font-weight:500}
+.top{display:flex;align-items:center;gap:8px}
+.top h1{flex:1}
+.menu{display:flex;align-items:center;gap:4px;color:var(--primary);font-size:14px;font-weight:500}
+.menu select{min-height:40px;border:0;border-radius:20px;background:transparent;font-weight:500;cursor:pointer}
+.menu option{color:var(--text);background:var(--bg)}
+.outlined{min-height:40px;padding:8px 20px;border:1px solid var(--line);border-radius:28px;background:transparent;color:var(--primary);font-size:14px;line-height:20px;font-weight:500}
+.outlined:active{background:color-mix(in srgb,var(--primary) 14%,transparent)}
+.outlined:disabled{opacity:.38;cursor:default}
+.topic{display:flex;flex-direction:column;align-items:center;padding:16px;border-radius:20px;background:var(--card);color:var(--soft);text-align:center}
+.topic h2{font-size:14px;line-height:20px}
+#topic{display:grid;place-items:center;min-height:84px;padding-block:8px}
+#topic.drawn{font-size:26px;line-height:32px;font-weight:700}
+.presets{display:flex;gap:8px;margin-top:8px}
+.presets button{flex:1;padding:8px 4px}
+.presets b{display:block;font-weight:700}
+.presets [aria-pressed=true]{background:var(--primary);border-color:var(--primary);color:var(--on)}
+.stepper{display:flex;align-items:center;margin-top:8px}
+.stepper output{flex:1;text-align:center;font-size:34px;font-weight:700;line-height:1.3;font-variant-numeric:tabular-nums}
+.gong{display:flex;align-items:center;gap:8px}
+.gong .menu{flex:1;min-width:0}
+.gong .menu select{min-width:0;max-width:100%;text-overflow:ellipsis}
+.gong .outlined{flex:none}
+.hint{font-size:12px;line-height:16px;margin-top:4px}
+.center{text-align:center;margin-top:8px}
+.home{flex:none;display:grid;place-items:center;width:44px;height:44px;margin-left:-10px;border-radius:50%;color:var(--primary)}
+.home:active{background:color-mix(in srgb,var(--primary) 14%,transparent)}
+#start,#back{flex:none;border:0;background:var(--primary);color:var(--on)}
+#start{min-height:76px;border-radius:20px;font-size:22px;line-height:1.2;font-weight:700}
+#back{min-height:56px;border-radius:28px;font-size:18px;font-weight:500}
+#rules .scroll{gap:14px}
+#rules ol,#rules ul{padding-left:32px;display:grid;gap:14px}
+#rules ol{font-size:22px;line-height:29px}
+#rules ol ::marker{font-weight:700}
+#rules ul,#rules .object{font-size:18px;line-height:24px}
+#rules h2{font-size:22px;line-height:28px;font-weight:400;margin-top:4px}
+
+/* A running turn: nothing but colour, to every edge. */
+#turn{position:fixed;inset:0;z-index:1;display:grid;place-items:center;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;background:var(--green)}
+#bar{position:absolute;inset:0;background:var(--light-green);transform:scale(0)}
+#turn[data-phase=orange]{background:var(--orange)}
+#turn[data-phase=orange] #bar{background:var(--light-orange)}
+#turn[data-phase=red],#turn[data-phase=red] #bar{background:var(--red)}
+#note{position:relative;padding:16px 24px;border-radius:16px;background:#000c;color:#fff;font-size:20px;font-weight:700;text-align:center;pointer-events:none}
+.track{width:200px;height:4px;margin:12px auto 0;border-radius:2px;background:#fff5;overflow:hidden}
+#hold{height:100%;background:#fff;transform:scaleX(0);transform-origin:left}

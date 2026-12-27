@@ -60,7 +60,7 @@ name under the app's icon is the one text kept in Android's own files:
 ## Building
 
 GitHub Actions builds it (`.github/workflows/build.yml`): a test copy on every
-push to `main`, and a signed release on a tag like `v0.1`, which is what
+push to `main` that changes more than the website, and a signed release on a tag like `v0.1`, which is what
 [Obtainium](https://github.com/ImranR98/Obtainium) installs from this
 repository's address. Signing needs four repository secrets:
 `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`.
@@ -91,3 +91,27 @@ the script that makes them is in `bells/`.
 | Medium bowl | 165 Hz | about 40 s |
 | Small bowl | 245 Hz | about 32 s |
 | Small high bowl | 330 Hz | about 28 s |
+
+## The website
+
+`web/` is <https://say.tamasoft.net>, in English and Czech: the rules, the
+topics, how to install the app, and the game itself for the browser at `/play/`
+(for iPhones). It runs on Cloudflare Workers.
+
+- **The game's words and colours are not repeated there.** `web/build.mjs`
+  reads them from `Texts.kt` and `Theme.kt`. The site's own words are in
+  `web/src/content.mjs`.
+- `web/public/turn.js` is `Turn.kt` and `Topics.kt` in JavaScript. Change them
+  together.
+- `web/worker/index.mjs` picks the language from the browser and sends
+  `/download` to the newest release, so a new version of the app needs no
+  change to the site.
+
+In `web/`: `npm test` builds the site and tests it, `npm run dev` runs it
+locally. There is nothing to install first.
+
+## Licence
+
+Apache 2.0, see `LICENSE`. Whoever passes the app or the site on, changed or
+not, keeps the credit in `NOTICE`. The licence gives no right to the game's
+name.

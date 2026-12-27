@@ -1,4 +1,4 @@
-# Every push to main builds a test copy of the app (kept as a download on the run).
+# Every push to main that changes more than the website (web/) builds a test copy of the app (kept as a download on the run).
 # A tag like v0.1 builds the signed app and publishes it as a release, which is
 # what Obtainium installs. Signing needs four repository secrets:
 #   KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD
@@ -7,6 +7,8 @@ name: build
 on:
   push:
     branches: [main]
+    # GitHub does not apply this to tags, so a release is always built.
+    paths-ignore: ["web/**"]
     tags: ["v*"]
   workflow_dispatch:
 

@@ -306,6 +306,7 @@ private fun RulesScreen(texts: Texts, onBack: () -> Unit) {
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 Text(texts.rulesTitle, style = MaterialTheme.typography.headlineMedium)
+                Text(texts.talkingObject, fontSize = 18.sp, lineHeight = 24.sp)
                 texts.rules.forEachIndexed { i, rule ->
                     Row {
                         Text("${i + 1}.", Modifier.width(32.dp), fontSize = 22.sp, fontWeight = FontWeight.Bold)

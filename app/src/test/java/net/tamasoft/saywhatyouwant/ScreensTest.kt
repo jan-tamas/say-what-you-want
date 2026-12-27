@@ -98,6 +98,7 @@ class ScreensTest {
 
     @Test fun `the rules page shows the four rules and goes back`() {
         app.onNodeWithText("Rules").performScrollTo().performClick()
+        app.onNodeWithText(English.talkingObject).assertExists()
         English.rules.forEach { app.onNodeWithText(it).assertExists() }
         English.topics.forEach { app.onNodeWithText(it).assertExists() }
         app.onNodeWithText("Back").performClick()
