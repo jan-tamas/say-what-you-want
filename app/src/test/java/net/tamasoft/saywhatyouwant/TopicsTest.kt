@@ -61,4 +61,18 @@ class TopicsTest {
         assertEquals(Deck(), Deck.fromList(Deck().toList()))
         assertEquals(Deck(), Deck.fromList(emptyList()))
     }
+
+    @Test fun `a typed topic is one paragraph of at most 120 characters`() {
+        assertEquals("one two", typedTopic("one\ntwo"))
+        assertEquals("a".repeat(120), typedTopic("a".repeat(500)))
+        // An emoji across the limit is dropped whole.
+        assertEquals("a".repeat(119), typedTopic("a".repeat(119) + "\uD83D\uDE00"))
+        assertEquals("a".repeat(118) + "\uD83D\uDE00", typedTopic("a".repeat(118) + "\uD83D\uDE00" + "b"))
+    }
+
+    @Test fun `the largest size that fits is found`() {
+        for (limit in listOf(8, 9, 57, 99, 100)) assertEquals(limit, largestFit(8, 100) { it <= limit })
+        assertEquals(8, largestFit(8, 100) { false })
+        assertEquals(100, largestFit(8, 100) { true })
+    }
 }

@@ -25,6 +25,15 @@ h2{font-size:16px;line-height:24px;font-weight:500}
 .topic h2{font-size:14px;line-height:20px}
 #topic{display:grid;place-items:center;min-height:84px;padding-block:8px}
 #topic.drawn{font-size:26px;line-height:32px;font-weight:700}
+#own{display:block;width:100%;margin-block:8px;padding:9px 12px;border:1px solid var(--line);border-radius:4px;background:transparent;color:var(--text);font:700 26px/32px Roboto,system-ui,sans-serif;text-align:center;resize:none;overflow:hidden}
+#own::placeholder{color:var(--soft);font-weight:400;opacity:1}
+.ways{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.switch{align-self:stretch;display:flex;align-items:center;gap:12px;min-height:48px;margin-top:8px;color:var(--text);text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.switch span{flex:1}
+.switch input{appearance:none;-webkit-appearance:none;flex:none;position:relative;width:52px;height:32px;margin:0;border:2px solid var(--line);border-radius:16px;background:transparent;cursor:pointer;transition:background .15s}
+.switch input::before{content:"";position:absolute;top:50%;left:6px;width:16px;height:16px;border-radius:50%;background:var(--line);transform:translateY(-50%);transition:left .15s}
+.switch input:checked{border-color:var(--primary);background:var(--primary)}
+.switch input:checked::before{left:22px;width:24px;height:24px;background:var(--on)}
 .presets{display:flex;gap:8px;margin-top:8px}
 .presets button{flex:1;padding:8px 4px}
 .presets b{display:block;font-weight:700}
@@ -49,12 +58,16 @@ h2{font-size:16px;line-height:24px;font-weight:500}
 #rules ul,#rules .object{font-size:18px;line-height:24px}
 #rules h2{font-size:22px;line-height:28px;font-weight:400;margin-top:4px}
 
-/* A running turn: nothing but colour, to every edge. */
+/* A running turn: colour to every edge, and over it the topic, if it is shown. */
 #turn{position:fixed;inset:0;z-index:1;display:grid;place-items:center;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;background:var(--green)}
 #bar{position:absolute;inset:0;background:var(--light-green);transform:scale(0)}
 #turn[data-phase=orange]{background:var(--orange)}
 #turn[data-phase=orange] #bar{background:var(--light-orange)}
 #turn[data-phase=red],#turn[data-phase=red] #bar{background:var(--red)}
+/* White alone would drown in the light green and the light orange, so the letters have a dark edge. */
+#turn-topic{position:absolute;top:calc(16px + env(safe-area-inset-top));right:calc(16px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));left:calc(16px + env(safe-area-inset-left));display:flex;align-items:center;pointer-events:none}
+#words{flex:none;width:100%;color:#fff;font-weight:700;line-height:1.1;text-align:center;text-wrap:balance;-webkit-text-stroke:.07em #000;paint-order:stroke fill;stroke-linejoin:round}
+#turn[data-phase=red] #turn-topic{display:none}
 #note{position:relative;padding:16px 24px;border-radius:16px;background:#000c;color:#fff;font-size:20px;font-weight:700;text-align:center;pointer-events:none}
 .track{width:200px;height:4px;margin:12px auto 0;border-radius:2px;background:#fff5;overflow:hidden}
 #hold{height:100%;background:#fff;transform:scaleX(0);transform-origin:left}

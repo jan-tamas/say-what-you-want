@@ -59,3 +59,17 @@ export function draw(deck, size, random = Math.random) {
   }
   return { left: pile.slice(1), current: pile[0] };
 }
+
+/** The longest topic a player can type. */
+export const MAX_TOPIC_LENGTH = 120;
+
+/** The largest whole size from [min] to [max] that still [fits]; [min] when nothing does. */
+export function largestFit(min, max, fits) {
+  let good = min;
+  let bad = max + 1;
+  while (bad - good > 1) {
+    const middle = Math.floor((good + bad) / 2);
+    if (fits(middle)) good = middle; else bad = middle;
+  }
+  return good;
+}

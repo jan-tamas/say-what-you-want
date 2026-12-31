@@ -12,6 +12,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -22,14 +24,18 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -44,8 +50,15 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -85,18 +98,26 @@ private fun App(gongs: Gongs) {
     var language by remember { mutableStateOf(settings.language) }
     var seconds by remember { mutableIntStateOf(settings.seconds) }
     var bell by remember { mutableStateOf(settings.bell) }
+    var showTopic by remember { mutableStateOf(settings.showTopic) }
     var deck by rememberSaveable(stateSaver = DeckSaver) { mutableStateOf(Deck()) }
+    // The topic a player typed, and whether it is the one on the table instead
+    // of the drawn one. Drawing keeps the typed words for later.
+    var ownTopic by rememberSaveable { mutableStateOf("") }
+    var writing by rememberSaveable { mutableStateOf(false) }
     var page by rememberSaveable { mutableStateOf(Page.TITLE) }
     // When the running turn began, on the clock that counts from the phone's
     // start. Saved, so a rebuilt screen carries on with the same turn.
     var startedAt by rememberSaveable { mutableLongStateOf(0L) }
     val texts = language.texts
+    val drawnTopic = deck.current?.let { texts.topics.getOrNull(it) }
+    val topic = (if (writing) ownTopic.trim() else drawnTopic).orEmpty()
 
     when (page) {
         Page.TURN -> TurnScreen(
             totalMs = seconds * 1000L,
             startedAt = startedAt,
             texts = texts,
+            topic = if (showTopic) topic else "",
             onGong = { strikes, gapMs -> gongs.ring(bell, strikes, gapMs) },
             onEnd = {
                 gongs.quiet()
@@ -113,8 +134,22 @@ private fun App(gongs: Gongs) {
                 language = it
                 settings.language = it
             },
-            deck = deck,
-            onDraw = { deck = deck.draw(texts.topics.size) },
+            drawnTopic = drawnTopic,
+            onDraw = {
+                deck = deck.draw(texts.topics.size)
+                writing = false
+            },
+            ownTopic = if (writing) ownTopic else null,
+            onOwnTopic = {
+                ownTopic = it
+                writing = true
+            },
+            onWrite = { writing = true },
+            showTopic = showTopic,
+            onShowTopic = {
+                showTopic = it
+                settings.showTopic = it
+            },
             seconds = seconds,
             onSeconds = {
                 seconds = it
@@ -141,8 +176,13 @@ private fun TitleScreen(
     texts: Texts,
     language: Language,
     onLanguage: (Language) -> Unit,
-    deck: Deck,
+    drawnTopic: String?,
     onDraw: () -> Unit,
+    ownTopic: String?,
+    onOwnTopic: (String) -> Unit,
+    onWrite: () -> Unit,
+    showTopic: Boolean,
+    onShowTopic: (Boolean) -> Unit,
     seconds: Int,
     onSeconds: (Int) -> Unit,
     bell: Bell,
@@ -163,7 +203,7 @@ private fun TitleScreen(
                     Text(texts.title, Modifier.weight(1f), style = MaterialTheme.typography.headlineMedium)
                     LanguageMenu(texts, language, onLanguage)
                 }
-                TopicCard(texts, deck, onDraw)
+                TopicCard(texts, drawnTopic, onDraw, ownTopic, onOwnTopic, onWrite, showTopic, onShowTopic)
                 TimeSetting(texts, seconds, onSeconds)
                 GongSetting(texts, bell, onBell, onListen)
                 OutlinedButton(onRules, Modifier.fillMaxWidth()) { Text(texts.rulesButton) }
@@ -199,9 +239,23 @@ private fun LanguageMenu(texts: Texts, language: Language, onLanguage: (Language
     }
 }
 
+/** [ownTopic] is the topic being typed, or null while the drawn one is on the table. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun TopicCard(texts: Texts, deck: Deck, onDraw: () -> Unit) {
-    val current = deck.current?.let { texts.topics.getOrNull(it) }
+private fun TopicCard(
+    texts: Texts,
+    drawnTopic: String?,
+    onDraw: () -> Unit,
+    ownTopic: String?,
+    onOwnTopic: (String) -> Unit,
+    onWrite: () -> Unit,
+    showTopic: Boolean,
+    onShowTopic: (Boolean) -> Unit,
+) {
+    val focus = remember { FocusRequester() }
+    // Only the button opens the keyboard. Coming back from a turn does not.
+    var openKeyboard by remember { mutableStateOf(false) }
+    val large = TextStyle(fontSize = 26.sp, lineHeight = 32.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
     Surface(
         Modifier.fillMaxWidth(),
         color = MaterialTheme.colorScheme.surfaceVariant,
@@ -210,13 +264,45 @@ private fun TopicCard(texts: Texts, deck: Deck, onDraw: () -> Unit) {
         Column(Modifier.padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(texts.topic, style = MaterialTheme.typography.labelLarge)
             Box(Modifier.fillMaxWidth().heightIn(min = 84.dp).padding(vertical = 8.dp), Alignment.Center) {
-                if (current != null) {
-                    Text(current, fontSize = 26.sp, lineHeight = 32.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                if (ownTopic != null) {
+                    OutlinedTextField(
+                        ownTopic,
+                        { onOwnTopic(typedTopic(it)) },
+                        Modifier.fillMaxWidth().focusRequester(focus).testTag("own-topic"),
+                        textStyle = large,
+                        placeholder = {
+                            Text(texts.writeTopicHint, Modifier.fillMaxWidth(), style = large.copy(fontWeight = FontWeight.Normal))
+                        },
+                        keyboardOptions = KeyboardOptions(KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
+                    )
+                    LaunchedEffect(openKeyboard) {
+                        if (openKeyboard) focus.requestFocus()
+                        openKeyboard = false
+                    }
+                } else if (drawnTopic != null) {
+                    Text(drawnTopic, style = large)
                 } else {
                     Text(texts.noTopic, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
                 }
             }
-            OutlinedButton(onDraw) { Text(if (current == null) texts.drawTopic else texts.drawAnother) }
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
+                OutlinedButton(onDraw) {
+                    Text(if (drawnTopic == null || ownTopic != null) texts.drawTopic else texts.drawAnother)
+                }
+                if (ownTopic == null) {
+                    OutlinedButton({
+                        openKeyboard = true
+                        onWrite()
+                    }) { Text(texts.writeTopic) }
+                }
+            }
+            Row(
+                Modifier.fillMaxWidth().padding(top = 8.dp).toggleable(showTopic, role = Role.Switch, onValueChange = onShowTopic),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(texts.showTopic, Modifier.weight(1f).padding(end = 12.dp), style = MaterialTheme.typography.bodyLarge)
+                Switch(showTopic, null)
+            }
         }
     }
 }

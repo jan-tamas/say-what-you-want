@@ -34,6 +34,7 @@ class GongsOfATurnTest {
                 totalMs = seconds * 1000L,
                 startedAt = startedAt,
                 texts = English,
+                topic = "",
                 onGong = { strikes, _ ->
                     rung += ((SystemClock.elapsedRealtime() - startedAt) / 1000).toInt() to strikes
                 },

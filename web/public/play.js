@@ -1,20 +1,27 @@
 // The game in the browser, made to look and behave like the Android app.
 import {
   MIN_SECONDS, MAX_SECONDS, HOLD_MS, turnState, gongIndex, strikes, strikeGap,
-  giveUpAfter, barFrom, stepUp, stepDown, clockText, draw,
+  giveUpAfter, barFrom, stepUp, stepDown, clockText, draw, largestFit,
 } from "./turn.js";
 
 const $ = (id) => document.getElementById(id);
 const { texts, presets, bells, colours } = JSON.parse($("data").textContent);
 
-// ── What is remembered: the time, the gong; the topic pile until the tab closes.
+// ── What is remembered: the time, the gong, whether a turn shows its topic;
+//    the topic pile and a typed topic until the tab closes.
 const load = (store, key) => { try { return JSON.parse(store.getItem(key)); } catch { return null; } };
 const save = (store, key, value) => { try { store.setItem(key, JSON.stringify(value)); } catch { /* private window */ } };
 const saved = load(localStorage, "settings") || {};
 let seconds = saved.seconds >= MIN_SECONDS && saved.seconds <= MAX_SECONDS ? saved.seconds : presets[0];
 let bell = bells.includes(saved.bell) ? saved.bell : bells[0];
 let deck = load(sessionStorage, "deck") || { left: [], current: null };
-const remember = () => save(localStorage, "settings", { seconds, bell });
+let showTopic = saved.showTopic !== false;
+// The topic a player typed, and whether it is the one on the table instead of
+// the drawn one. Drawing keeps the typed words for later.
+let own = load(sessionStorage, "own") || { text: "", writing: false };
+const remember = () => save(localStorage, "settings", { seconds, bell, showTopic });
+const setOwn = (change) => { own = { ...own, ...change }; save(sessionStorage, "own", own); };
+const topic = () => (own.writing ? own.text.trim() : texts.topics[deck.current] ?? "");
 
 // ── The gong ────────────────────────────────────────────────────────────────
 let audio = null;
@@ -73,7 +80,11 @@ function render() {
   const drawn = texts.topics[deck.current];
   $("topic").textContent = drawn ?? texts.noTopic;
   $("topic").classList.toggle("drawn", drawn !== undefined);
-  $("draw").textContent = drawn === undefined ? texts.drawTopic : texts.drawAnother;
+  $("topic").hidden = own.writing;
+  $("own").hidden = !own.writing;
+  $("write").hidden = own.writing;
+  $("draw").textContent = drawn === undefined || own.writing ? texts.drawTopic : texts.drawAnother;
+  $("show-topic").checked = showTopic;
   document.querySelectorAll("[data-preset]").forEach((b) => {
     b.setAttribute("aria-pressed", String(Number(b.dataset.preset) === seconds));
   });
@@ -85,7 +96,23 @@ function render() {
 }
 
 const setSeconds = (s) => { seconds = s; remember(); render(); };
-$("draw").onclick = () => { deck = draw(deck, texts.topics.length); save(sessionStorage, "deck", deck); render(); };
+$("draw").onclick = () => {
+  deck = draw(deck, texts.topics.length);
+  save(sessionStorage, "deck", deck);
+  setOwn({ writing: false });
+  render();
+};
+$("write").onclick = () => { setOwn({ writing: true }); render(); growOwn(); $("own").focus(); };
+$("own").value = own.text;
+$("own").oninput = () => { setOwn({ text: $("own").value }); growOwn(); };
+// Enter closes the keyboard: a topic is one paragraph.
+$("own").onkeydown = (e) => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); $("own").blur(); } };
+$("show-topic").onchange = (e) => { showTopic = e.target.checked; remember(); };
+/** The field is as tall as what is written in it. */
+function growOwn() {
+  $("own").style.height = "auto";
+  $("own").style.height = `${$("own").offsetHeight - $("own").clientHeight + $("own").scrollHeight}px`;
+}
 document.querySelectorAll("[data-preset]").forEach((b) => { b.onclick = () => setSeconds(Number(b.dataset.preset)); });
 $("shorter").onclick = () => setSeconds(stepDown(seconds));
 $("longer").onclick = () => setSeconds(stepUp(seconds));
@@ -132,7 +159,9 @@ $("start").onclick = () => {
   wakeAudio();
   quiet(600);
   turn = { total: seconds * 1000, started: Date.now(), gong: -1, held: 0, noteUntil: 0, full: false, phase: "" };
+  $("words").textContent = showTopic ? topic() : "";
   open("turn");
+  fitWords();
   keepAwake();
   // iPhones have no full screen for web pages; there the turn fills the page,
   // and the whole glass when the game is opened from the Home Screen.
@@ -144,6 +173,21 @@ $("start").onclick = () => {
   }).catch(() => {});
   frame();
 };
+
+/** Sets the topic in the largest letters with which all of it is on the screen and no word is broken. */
+function fitWords() {
+  const words = $("words");
+  const { clientWidth: width, clientHeight: height } = words.parentElement;
+  if (!turn || !words.textContent || !width) return;
+  const set = (px) => { words.style.fontSize = `${px}px`; };
+  set(largestFit(8, Math.max(width, height), (px) => {
+    set(px);
+    return words.scrollWidth <= width && words.offsetHeight <= height;
+  }));
+}
+// Again when the screen turns or goes full, and when the font arrives late.
+new ResizeObserver(fitWords).observe(screenEl);
+document.fonts?.addEventListener?.("loadingdone", fitWords);
 
 function stopTurn() {
   turn = null;
@@ -202,3 +246,4 @@ screenEl.addEventListener("contextmenu", (e) => e.preventDefault());
 addEventListener("keydown", (e) => { if (e.key === "Escape" && current !== "title") close(); });
 
 render();
+if (own.writing) growOwn();

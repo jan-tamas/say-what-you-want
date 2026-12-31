@@ -9,12 +9,19 @@ that a whole circle can read from across the room.
 
 ## What it does
 
-- **The first screen** sets a game up: draw a topic, choose the time for one
+- **The first screen** sets a game up: draw a topic or write one, choose the time for one
   speaker, choose the gong. Three times are suggested: 2:00 for adults, 1:00
   for children, 0:30 for very young children. Any time from 0:10 to 30:00 can
-  be set. The app remembers the time, the gong and the language.
+  be set. The app remembers the time, the gong, the language and whether a turn
+  shows its topic.
 - **Topics** are drawn like slips from a bowl: no topic comes twice until all
-  six have been drawn.
+  six have been drawn. Players can also **write their own topic**, up to 120
+  characters.
+- **The topic on the screen:** while the clock runs, the topic stands on the
+  screen in white letters, as large as they can be with the whole topic in view
+  and no word broken. A dark edge keeps them readable on the light colours. It
+  goes away when the time is up. A switch under the topic turns this off, and
+  without a topic the screen is only colour.
 - **The clock** is operated by one player, the Time keeper. They start it when
   a speaker picks up the talking object and put the phone where everyone can
   see it, on the floor or on the table.
@@ -35,8 +42,8 @@ that a whole circle can read from across the room.
 - **Languages:** English and Czech, switched in the app. On first start it
   takes Czech on a Czech or Slovak phone and English on any other.
 
-The screen shows no numbers during a turn, only colour: it has to be readable
-from every side of a phone lying flat.
+The screen shows no numbers during a turn. How much time is left is told by
+colour alone, which is readable from every side of a phone lying flat.
 
 ## Things to know
 
@@ -73,9 +80,9 @@ SDK.
 | File | What it holds |
 |---|---|
 | `Turn.kt` | The timing of a turn: colours, the bar, when the gongs ring and how many strikes. No Android, unit-tested |
-| `Topics.kt` | The pile of topics. No Android, unit-tested |
+| `Topics.kt` | The pile of topics, the limits of a typed one, and the search for the largest size that fits. No Android, unit-tested |
 | `Texts.kt` | Every word, per language |
-| `TurnScreen.kt` | The running turn |
+| `TurnScreen.kt` | The running turn, and the topic on it |
 | `MainActivity.kt` | The first screen and the rules page |
 | `Bell.kt` | The four gongs and how they are played |
 

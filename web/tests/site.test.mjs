@@ -103,6 +103,17 @@ test("the bar runs from one short side to the other", () => {
   assert.equal(T.barFrom(375, 740, 180), "top");
 });
 
+test("a topic gets the largest size that fits", () => {
+  for (const limit of [8, 9, 57, 99, 100]) assert.equal(T.largestFit(8, 100, (px) => px <= limit), limit);
+  assert.equal(T.largestFit(8, 100, () => false), 8);
+  assert.equal(T.largestFit(8, 100, () => true), 100);
+});
+
+test("the longest typed topic is as long as in the app", () => {
+  const kotlin = readFileSync(new URL("../../app/src/main/java/net/tamasoft/saywhatyouwant/Topics.kt", import.meta.url), "utf8");
+  assert.equal(T.MAX_TOPIC_LENGTH, Number(kotlin.match(/MAX_TOPIC_LENGTH = (\d+)/)[1]));
+});
+
 test("no topic twice until all are drawn, nor twice in a row", () => {
   for (let n = 0; n < 200; n++) {
     let deck = { left: [], current: null };

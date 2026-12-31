@@ -1,13 +1,23 @@
 package net.tamasoft.saywhatyouwant
 
 import android.os.SystemClock
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.text.TextMeasurer
+import androidx.compose.ui.text.font.createFontFamilyResolver
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -159,5 +169,84 @@ class ScreensTest {
         assertEquals("red", phaseOnScreen())
         pass(61_000)
         assertEquals(null, phaseOnScreen())
+    }
+
+    /** The topic standing on the running turn, or null when there is only colour. */
+    private fun topicOnTurn(): String? = app.onAllNodes(androidx.compose.ui.test.hasTestTag("turn-topic"))
+        .fetchSemanticsNodes().firstOrNull()?.config?.get(SemanticsProperties.Text)?.joinToString { it.text }
+
+    /** Ends a running turn early, and lifts the finger so that the test can go on pressing. */
+    private fun holdToEnd() {
+        app.onNodeWithTag("turn-green").performTouchInput { down(center) }
+        pass(1_200)
+        app.onRoot().performTouchInput { up() }
+        app.mainClock.autoAdvance = true
+    }
+
+    @Test fun `the drawn topic stands on the turn until the time is up`() {
+        app.onNodeWithText("Draw a topic").performClick()
+        val drawn = English.topics.single {
+            app.onAllNodes(androidx.compose.ui.test.hasText(it)).fetchSemanticsNodes().isNotEmpty()
+        }
+        app.onNodeWithText("Very young").performScrollTo().performClick()
+        freezeFrames()
+        start("0:30").performClick()
+        pass(100)
+        assertEquals(drawn, topicOnTurn())
+        pass(27_500)
+        assertEquals("orange", phaseOnScreen())
+        assertEquals(drawn, topicOnTurn())
+        pass(3_000)
+        assertEquals("red", phaseOnScreen())
+        assertEquals(null, topicOnTurn())
+    }
+
+    @Test fun `a typed topic stands on the turn and is still there after it`() {
+        app.onNodeWithText("Write your own").performClick()
+        app.onNodeWithTag("own-topic").performTextInput("My first\nday at school ")
+        freezeFrames()
+        start("2:00").performClick()
+        pass(100)
+        assertEquals("My first day at school", topicOnTurn())
+        holdToEnd()
+        app.onNodeWithTag("own-topic").assertTextContains("My first day at school ")
+        // Drawing puts a drawn topic on the table; the typed one waits.
+        app.onNodeWithText("Draw a topic").performClick()
+        app.onNodeWithTag("own-topic").assertDoesNotExist()
+        app.onNodeWithText("Write your own").performClick()
+        app.onNodeWithTag("own-topic").assertTextContains("My first day at school ")
+    }
+
+    @Test fun `with the switch off, or without a topic, a turn is only colour`() {
+        freezeFrames()
+        start("2:00").performClick()
+        pass(100)
+        assertEquals("green", phaseOnScreen())
+        assertEquals(null, topicOnTurn())
+        holdToEnd()
+        app.onNodeWithText("Draw a topic").performClick()
+        app.onNodeWithText("Show the topic while the clock runs").assertIsOn().performClick().assertIsOff()
+        assertEquals(false, Settings(app.activity).showTopic)
+        freezeFrames()
+        start("2:00").performClick()
+        pass(100)
+        assertEquals("green", phaseOnScreen())
+        assertEquals(null, topicOnTurn())
+    }
+
+    @Test fun `every topic fits on the screen without a broken word`() {
+        val density = Density(2.625f, 1.3f)
+        val measurer = TextMeasurer(createFontFamilyResolver(app.activity), density, LayoutDirection.Ltr, 0)
+        val typed = listOf("Me", "Nejneobhospodařovávatelnějšího", "word ".repeat(24).trim())
+        for (topic in Language.entries.flatMap { it.texts.topics } + typed) {
+            for ((width, height) in listOf(1000 to 2200, 600 to 1100)) {
+                val layout = fitTopic(measurer, density, topic, width, height)
+                assertTrue(topic, layout.size.width <= width && layout.size.height <= height)
+                assertEquals(topic, topic.length, layout.getLineEnd(layout.lineCount - 1))
+                for (line in 0 until layout.lineCount - 1) {
+                    assertTrue("$topic, line $line", topic[layout.getLineEnd(line) - 1] == ' ')
+                }
+            }
+        }
     }
 }

@@ -1,4 +1,5 @@
 import { CONTENT, REPO, SITE } from "./content.mjs";
+import { MAX_TOPIC_LENGTH } from "../public/turn.js";
 
 export const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const clock = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
@@ -129,7 +130,9 @@ export function playPage(lang, texts, presets, colours) {
 <main id="title" class="screen">
   <div class="scroll">
     <div class="top"><a class="home" href="${c.path}" aria-label="${esc(c.toHome)}" title="${esc(c.toHome)}"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20z"/></svg></a><h1>${esc(texts.title)}</h1><label class="menu"><span>${esc(texts.language)}:</span> <select id="language">${languages}</select></label></div>
-    <section class="topic"><h2>${esc(texts.topic)}</h2><p id="topic" aria-live="polite">${esc(texts.noTopic)}</p><button type="button" id="draw" class="outlined">${esc(texts.drawTopic)}</button></section>
+    <section class="topic"><h2>${esc(texts.topic)}</h2><p id="topic" aria-live="polite">${esc(texts.noTopic)}</p><textarea id="own" rows="1" maxlength="${MAX_TOPIC_LENGTH}" enterkeyhint="done" autocomplete="off" placeholder="${esc(texts.writeTopicHint)}" aria-label="${esc(texts.writeTopicHint)}" hidden></textarea>
+      <div class="ways"><button type="button" id="draw" class="outlined">${esc(texts.drawTopic)}</button><button type="button" id="write" class="outlined">${esc(texts.writeTopic)}</button></div>
+      <label class="switch"><span>${text(texts.showTopic)}</span><input type="checkbox" role="switch" id="show-topic" checked></label></section>
     <section><h2>${esc(texts.time)}</h2>
       <div class="presets">${presets.map((s, i) => `<button type="button" class="outlined" data-preset="${s}" aria-pressed="false">${esc(texts.presets[i])}<b>${clock(s)}</b></button>`).join("")}</div>
       <div class="stepper"><button type="button" id="shorter" class="outlined">−&ensp;${esc(texts.shorter)}</button><output id="time" aria-live="polite">${clock(presets[0])}</output><button type="button" id="longer" class="outlined">${esc(texts.longer)}&ensp;+</button></div>
@@ -153,7 +156,7 @@ export function playPage(lang, texts, presets, colours) {
   </div>
   <button type="button" id="back">${esc(texts.back)}</button>
 </div>
-<div id="turn" data-phase="green" hidden><div id="bar"></div><div id="note" hidden>${esc(texts.holdToEnd)}<div class="track"><div id="hold"></div></div></div></div>
+<div id="turn" data-phase="green" hidden><div id="bar"></div><div id="turn-topic"><p id="words"></p></div><div id="note" hidden>${esc(texts.holdToEnd)}<div class="track"><div id="hold"></div></div></div></div>
 <script type="application/json" id="data">${JSON.stringify(data).replace(/</g, "\\u003c")}</script>
 <script type="module" src="/play.js"></script>
 </body>

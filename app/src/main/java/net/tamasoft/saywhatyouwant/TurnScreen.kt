@@ -10,9 +10,12 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.displayCutoutPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LinearProgressIndicator
@@ -32,22 +35,42 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Fill
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.TextMeasurer
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.LineBreak
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import java.text.BreakIterator
 
 /** How long the "hold to end" note stays after a touch that was too short. */
 private const val NOTE_MS = 2000L
 
 /**
- * One speaker's turn: nothing but colour, across the whole screen, so it can
- * be read from anywhere in the circle and from any side of the phone.
+ * One speaker's turn: colour across the whole screen, so it can be read from
+ * anywhere in the circle and from any side of the phone. The [topic], unless
+ * it is empty, stands over the colour until the time is up.
  *
  * The lighter bar grows from the bottom edge, the one nearest the Time
  * keeper, to the top. Green and orange end on a one-second hold, so a hand
@@ -64,6 +87,7 @@ fun TurnScreen(
     totalMs: Long,
     startedAt: Long,
     texts: Texts,
+    topic: String,
     onGong: (strikes: Int, gapMs: Long) -> Unit,
     onEnd: () -> Unit,
 ) {
@@ -135,6 +159,7 @@ fun TurnScreen(
             val height = size.height * state.fill
             drawRect(bar, topLeft = Offset(0f, size.height - height), size = Size(size.width, height))
         }
+        if (topic.isNotEmpty() && state.phase != Phase.RED) BigTopic(topic)
         // `elapsed` changes on every frame, so reading the clock here keeps
         // the hold bar moving and takes the note away when its time is over.
         val clock = SystemClock.elapsedRealtime()
@@ -156,6 +181,59 @@ fun TurnScreen(
             }
         }
     }
+}
+
+/** The [topic] as large as the screen allows, clear of the edges and of a camera cut-out. */
+@Composable
+private fun BigTopic(topic: String) {
+    val measurer = rememberTextMeasurer(cacheSize = 0)
+    val density = LocalDensity.current
+    BoxWithConstraints(Modifier.fillMaxSize().displayCutoutPadding().padding(16.dp), Alignment.Center) {
+        val layout = remember(topic, constraints, density) {
+            fitTopic(measurer, density, topic, constraints.maxWidth, constraints.maxHeight)
+        }
+        val size = with(density) { DpSize(layout.size.width.toDp(), layout.size.height.toDp()) }
+        Canvas(Modifier.size(size).testTag("turn-topic").semantics { text = AnnotatedString(topic) }) {
+            // White alone would drown in the light green and the light orange,
+            // so the letters have a dark edge.
+            val edge = layout.layoutInput.style.fontSize.toPx() * EDGE
+            drawText(layout, Color.Black, drawStyle = Stroke(edge, join = StrokeJoin.Round))
+            drawText(layout, Color.White, drawStyle = Fill)
+        }
+    }
+}
+
+/** The dark edge around the topic's letters, half of it hidden under them, as a part of their size. */
+private const val EDGE = 0.07f
+
+/** The smallest letters of a topic, in pixels, for one that would not fit at any size. */
+private const val MIN_TOPIC_PX = 8
+
+/**
+ * Lays [topic] out in the largest letters with which all of it fits into
+ * [width] by [height] pixels and no word is broken in two.
+ */
+fun fitTopic(measurer: TextMeasurer, density: Density, topic: String, width: Int, height: Int): TextLayoutResult {
+    val breaks = BreakIterator.getLineInstance().apply { setText(topic) }
+    fun layout(px: Int) = measurer.measure(
+        topic,
+        TextStyle(
+            fontSize = with(density) { px.toSp() },
+            lineHeight = 1.1.em,
+            fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Center,
+            lineBreak = LineBreak.Heading,
+        ),
+        constraints = Constraints(minWidth = width, maxWidth = width),
+        density = density,
+    )
+    val px = largestFit(MIN_TOPIC_PX, maxOf(width, height)) { px ->
+        val tried = layout(px)
+        tried.size.height <= height && (0 until tried.lineCount).all {
+            breaks.isBoundary(tried.getLineEnd(it)) && tried.getLineRight(it) - tried.getLineLeft(it) <= width
+        }
+    }
+    return layout(px)
 }
 
 /**

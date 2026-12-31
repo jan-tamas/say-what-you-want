@@ -35,3 +35,29 @@ data class Deck(val left: List<Int> = emptyList(), val current: Int? = null) {
             if (saved.isEmpty()) Deck() else Deck(saved.drop(1), saved.first().takeIf { it >= 0 })
     }
 }
+
+/** The longest topic a player can type. Longer ones would be too small to read across a circle. */
+const val MAX_TOPIC_LENGTH = 120
+
+/** A topic being typed: always one paragraph, and never longer than [MAX_TOPIC_LENGTH]. */
+fun typedTopic(typed: String): String {
+    val line = typed.replace('\n', ' ')
+    if (line.length <= MAX_TOPIC_LENGTH) return line
+    // An emoji is two characters; half of one would show as a box.
+    val end = if (line[MAX_TOPIC_LENGTH - 1].isHighSurrogate()) MAX_TOPIC_LENGTH - 1 else MAX_TOPIC_LENGTH
+    return line.substring(0, end)
+}
+
+/**
+ * The largest size from [min] to [max] at which something still [fits], found
+ * by halving the range. [min] when nothing fits.
+ */
+fun largestFit(min: Int, max: Int, fits: (Int) -> Boolean): Int {
+    var good = min
+    var bad = max + 1
+    while (bad - good > 1) {
+        val middle = (good + bad) / 2
+        if (fits(middle)) good = middle else bad = middle
+    }
+    return good
+}
