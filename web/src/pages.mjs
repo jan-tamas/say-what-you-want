@@ -84,6 +84,7 @@ export function homePage(lang, texts) {
     <div class="phases">${c.phases.map(([title, body], i) => `
       <div><div class="phone ${["green", "orange", "red"][i]}" aria-hidden="true"></div><div><h3>${text(title)}</h3><p>${text(body)}</p></div></div>`).join("")}
     </div>
+    <p class="on-screen">${text(texts.topicOnScreen)}</p>
     <h3>${esc(c.timesTitle)}</h3>
     <dl>${c.times.map((t, i) => `<div><dt>${esc(texts.presets[i])}</dt><dd>${text(t)}</dd></div>`).join("")}</dl>
   </section>
@@ -152,7 +153,7 @@ export function playPage(lang, texts, presets, colours) {
     <h2>${esc(texts.topicsTitle)}</h2>
     <ul>${texts.topics.map((t) => `<li>${text(t)}</li>`).join("")}</ul>
     <h2>${esc(texts.timingTitle)}</h2>
-    ${texts.timing.map((t) => `<p>${text(t)}</p>`).join("\n    ")}
+    ${[...texts.timing, texts.topicOnScreen].map((t) => `<p>${text(t)}</p>`).join("\n    ")}
   </div>
   <button type="button" id="back">${esc(texts.back)}</button>
 </div>

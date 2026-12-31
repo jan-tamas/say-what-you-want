@@ -26,7 +26,7 @@ test("every page shows the rules, the topics and the talking object of its langu
     const html = page(p);
     const t = appTexts()[lang];
     assert.match(html, new RegExp(`<html lang="${lang}"`));
-    for (const s of [t.title, t.talkingObject, ...t.rules, ...t.topics]) assert.ok(html.includes(esc(s)), `${p}: ${s}`);
+    for (const s of [t.title, t.talkingObject, t.topicOnScreen, ...t.rules, ...t.topics]) assert.ok(html.includes(esc(s)), `${p}: ${s}`);
     assert.ok(!html.includes("undefined"), p);
   }
 });

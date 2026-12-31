@@ -40,6 +40,7 @@ class Texts(
     val topics: List<String>,
     val timingTitle: String,
     val timing: List<String>,
+    val topicOnScreen: String,
 )
 
 /** The three suggested times, in seconds: adults, children, very young children. */
@@ -118,6 +119,8 @@ val English = Texts(
         "A touch on the red screen takes the Time keeper back to the first screen. " +
             "When a speaker finishes early, hold the screen for one second.",
     ),
+    topicOnScreen = "The topic can stay on the screen while the clock runs. Draw one or write your own, " +
+        "and turn the phone on its side for larger letters.",
 )
 
 val Czech = Texts(
@@ -177,4 +180,6 @@ val Czech = Texts(
         "Dotykem červené obrazovky se časoměřič vrátí na úvodní obrazovku. " +
             "Když mluvčí skončí dřív, podrží obrazovku jednu sekundu.",
     ),
+    topicOnScreen = "Téma může zůstat na obrazovce, když běží čas. Vylosujte si ho, nebo napište vlastní, " +
+        "a pro větší písmo otočte telefon na šířku.",
 )

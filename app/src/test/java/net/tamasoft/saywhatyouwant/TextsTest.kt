@@ -24,7 +24,7 @@ class TextsTest {
                 t.title, t.language, t.topic, t.noTopic, t.drawTopic, t.drawAnother,
                 t.writeTopic, t.writeTopicHint, t.showTopic, t.time, t.shorter,
                 t.longer, t.gong, t.listen, t.volume, t.volumeHint, t.start, t.startHint, t.holdToEnd,
-                t.rulesButton, t.back, t.rulesTitle, t.talkingObject, t.topicsTitle, t.timingTitle,
+                t.rulesButton, t.back, t.rulesTitle, t.talkingObject, t.topicsTitle, t.timingTitle, t.topicOnScreen,
             ) + t.presets + t.bells + t.rules + t.topics + t.timing
             assertTrue(language.name, all.none { it.isBlank() })
         }

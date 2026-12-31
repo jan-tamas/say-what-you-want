@@ -447,7 +447,7 @@ private fun RulesScreen(texts: Texts, onBack: () -> Unit) {
                 }
                 Spacer(Modifier.height(4.dp))
                 Text(texts.timingTitle, style = MaterialTheme.typography.titleLarge)
-                texts.timing.forEach { Text(it, style = MaterialTheme.typography.bodyLarge) }
+                (texts.timing + texts.topicOnScreen).forEach { Text(it, style = MaterialTheme.typography.bodyLarge) }
                 Spacer(Modifier.height(4.dp))
             }
             Spacer(Modifier.height(12.dp))

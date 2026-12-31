@@ -110,6 +110,7 @@ class ScreensTest {
         app.onNodeWithText("Rules").performScrollTo().performClick()
         app.onNodeWithText(English.talkingObject).assertExists()
         English.rules.forEach { app.onNodeWithText(it).assertExists() }
+        app.onNodeWithText(English.topicOnScreen).assertExists()
         English.topics.forEach { app.onNodeWithText(it).assertExists() }
         app.onNodeWithText("Back").performClick()
         start("2:00").assertIsDisplayed()

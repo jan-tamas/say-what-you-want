@@ -9,8 +9,8 @@ that a whole circle can read from across the room.
 
 ## What it does
 
-- **The first screen** sets a game up: draw a topic or write one, choose the time for one
-  speaker, choose the gong. Three times are suggested: 2:00 for adults, 1:00
+- **The first screen** sets a game up: draw a topic or write one, choose the
+  time for one speaker, choose the gong. Three times are suggested: 2:00 for adults, 1:00
   for children, 0:30 for very young children. Any time from 0:10 to 30:00 can
   be set. The app remembers the time, the gong, the language and whether a turn
   shows its topic.
@@ -20,17 +20,19 @@ that a whole circle can read from across the room.
 - **The topic on the screen:** while the clock runs, the topic stands on the
   screen in white letters, as large as they can be with the whole topic in view
   and no word broken. A dark edge keeps them readable on the light colours. It
-  goes away when the time is up. A switch under the topic turns this off, and
-  without a topic the screen is only colour.
+  goes away when the time is up. A switch under the topic turns this off (it is
+  on at first), and without a topic the screen is only colour.
 - **On its side:** the game turns with the phone, also in the middle of a turn,
   because most topics are larger on a phone lying on its side. The app does so
   even when the phone's auto-rotate is off; a browser cannot, and follows the
-  phone's setting. Lying flat, the phone stays as it was last held.
+  phone's setting. Lying flat, the phone stays as it was last held. On its side
+  the first screen has the Start button beside the settings, not under them.
 - **The clock** is operated by one player, the Time keeper. They start it when
   a speaker picks up the talking object and put the phone where everyone can
   see it, on the floor or on the table.
   - The whole screen is green, and a lighter green fills it from the phone's
-    bottom edge to its top, whichever way it is turned, during the first 90 % of the time.
+    bottom edge to its top, whichever way it is turned, during the first 90 %
+    of the time.
   - At 90 % the screen turns orange, and a lighter orange fills it during the
     last 10 %.
   - When the time is up the screen turns red and a gong sounds.
