@@ -22,11 +22,15 @@ that a whole circle can read from across the room.
   and no word broken. A dark edge keeps them readable on the light colours. It
   goes away when the time is up. A switch under the topic turns this off, and
   without a topic the screen is only colour.
+- **On its side:** the game turns with the phone, also in the middle of a turn,
+  because most topics are larger on a phone lying on its side. The app does so
+  even when the phone's auto-rotate is off; a browser cannot, and follows the
+  phone's setting. Lying flat, the phone stays as it was last held.
 - **The clock** is operated by one player, the Time keeper. They start it when
   a speaker picks up the talking object and put the phone where everyone can
   see it, on the floor or on the table.
-  - The whole screen is green, and a lighter green fills it from the bottom
-    edge to the top during the first 90 % of the time.
+  - The whole screen is green, and a lighter green fills it from the phone's
+    bottom edge to its top, whichever way it is turned, during the first 90 % of the time.
   - At 90 % the screen turns orange, and a lighter orange fills it during the
     last 10 %.
   - When the time is up the screen turns red and a gong sounds.

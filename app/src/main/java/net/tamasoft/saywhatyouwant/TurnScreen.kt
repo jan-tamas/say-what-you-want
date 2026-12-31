@@ -41,6 +41,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.text
@@ -72,8 +73,8 @@ private const val NOTE_MS = 2000L
  * anywhere in the circle and from any side of the phone. The [topic], unless
  * it is empty, stands over the colour until the time is up.
  *
- * The lighter bar grows from the bottom edge, the one nearest the Time
- * keeper, to the top. Green and orange end on a one-second hold, so a hand
+ * The lighter bar grows from the phone's bottom edge to its top, also when the
+ * phone lies on its side, where the topic is usually larger. Green and orange end on a one-second hold, so a hand
  * that brushes the screen while the phone is put down does nothing; red ends
  * on a touch. The time is taken from the phone's clock on every frame, so a
  * slow frame cannot make the turn longer.
@@ -132,6 +133,10 @@ fun TurnScreen(
         Phase.RED -> Red to Red
     }
 
+    // 0 to 3 quarter turns. Read on every frame, because turning the phone from
+    // one side to the other changes nothing else.
+    val degrees = (LocalView.current.display?.rotation ?: 0) * 90
+
     Box(
         Modifier
             .fillMaxSize()
@@ -156,8 +161,14 @@ fun TurnScreen(
         contentAlignment = Alignment.Center,
     ) {
         Canvas(Modifier.fillMaxSize()) {
-            val height = size.height * state.fill
-            drawRect(bar, topLeft = Offset(0f, size.height - height), size = Size(size.width, height))
+            val from = barFrom(size.width.toInt(), size.height.toInt(), degrees)
+            val sideways = from == Edge.LEFT || from == Edge.RIGHT
+            val filled = if (sideways) Size(size.width * state.fill, size.height) else Size(size.width, size.height * state.fill)
+            val corner = Offset(
+                if (from == Edge.RIGHT) size.width - filled.width else 0f,
+                if (from == Edge.BOTTOM) size.height - filled.height else 0f,
+            )
+            drawRect(bar, topLeft = corner, size = filled)
         }
         if (topic.isNotEmpty() && state.phase != Phase.RED) BigTopic(topic)
         // `elapsed` changes on every frame, so reading the clock here keeps
@@ -188,7 +199,7 @@ fun TurnScreen(
 private fun BigTopic(topic: String) {
     val measurer = rememberTextMeasurer(cacheSize = 0)
     val density = LocalDensity.current
-    BoxWithConstraints(Modifier.fillMaxSize().displayCutoutPadding().padding(16.dp), Alignment.Center) {
+    BoxWithConstraints(Modifier.fillMaxSize().displayCutoutPadding().padding(horizontal = 16.dp, vertical = 8.dp), Alignment.Center) {
         val layout = remember(topic, constraints, density) {
             fitTopic(measurer, density, topic, constraints.maxWidth, constraints.maxHeight)
         }
@@ -219,7 +230,9 @@ fun fitTopic(measurer: TextMeasurer, density: Density, topic: String, width: Int
         topic,
         TextStyle(
             fontSize = with(density) { px.toSp() },
-            lineHeight = 1.1.em,
+            // Tight, because on a phone on its side the height is what runs out.
+            // The first line keeps its room for a háček, the last for a g.
+            lineHeight = 1.em,
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center,
             lineBreak = LineBreak.Heading,

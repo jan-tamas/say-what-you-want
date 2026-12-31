@@ -169,7 +169,6 @@ $("start").onclick = () => {
   document.documentElement.requestFullscreen?.({ navigationUI: "hide" }).then(() => {
     if (turn !== mine) { document.exitFullscreen().catch(() => {}); return; }
     turn.full = true;
-    screen.orientation?.lock?.("portrait").catch(() => {});
   }).catch(() => {});
   frame();
 };

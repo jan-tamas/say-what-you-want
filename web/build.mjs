@@ -27,7 +27,7 @@ for (const lang of ["en", "cs"]) {
   write(join(c.play, "index.html"), playPage(lang, texts[lang], presets, colours));
   write(`manifest-${lang}.json`, JSON.stringify({
     name: texts[lang].title, short_name: texts[lang].title, lang, id: "/play/", start_url: c.play, scope: "/",
-    display: "fullscreen", orientation: "portrait", background_color: colours.Green, theme_color: colours.Green,
+    display: "fullscreen", orientation: "any", background_color: colours.Green, theme_color: colours.Green,
     icons: [192, 512].map((s) => ({ src: `/icon-${s}.png`, sizes: `${s}x${s}`, type: "image/png", purpose: "any" }))
       .concat({ src: "/icon-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" }),
   }));

@@ -34,11 +34,9 @@ export function stepDown(s) {
 export const clockText = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 
 /**
- * The edge the bar grows from. It always runs between the two short sides. On
- * an upright phone that is from the bottom up, as in the app. The app cannot
- * turn its screen, a web page can, so on a phone lying on its side the bar
- * keeps starting at the phone's own bottom edge. [angle] is how far the
- * screen has turned, 0 on a computer.
+ * The edge the bar grows from. It always runs between the two short sides,
+ * and keeps starting at the phone's own bottom edge when the phone is turned.
+ * [angle] is how far the picture has turned on the phone, 0 on a computer.
  */
 export function barFrom(width, height, angle = 0) {
   const turned = ((angle % 360) + 360) % 360;

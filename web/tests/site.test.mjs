@@ -94,6 +94,11 @@ test("the clock is the app's clock", () => {
   assert.equal(T.clockText(125), "2:05");
 });
 
+test("the game turns with the phone", () => {
+  for (const l of ["en", "cs"]) assert.equal(JSON.parse(readFileSync(join(OUT, `manifest-${l}.json`), "utf8")).orientation, "any");
+  assert.ok(!readFileSync(join(OUT, "play.js"), "utf8").includes("orientation.lock"));
+});
+
 test("the bar runs from one short side to the other", () => {
   assert.equal(T.barFrom(375, 740), "bottom");
   assert.equal(T.barFrom(1280, 800), "left");

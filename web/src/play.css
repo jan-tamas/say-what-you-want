@@ -58,15 +58,25 @@ h2{font-size:16px;line-height:24px;font-weight:500}
 #rules ul,#rules .object{font-size:18px;line-height:24px}
 #rules h2{font-size:22px;line-height:28px;font-weight:400;margin-top:4px}
 
+/* A phone on its side: the Start button beside the settings, not under them. */
+@media (orientation:landscape) and (max-height:520px){
+#title{max-width:none;display:grid;grid-template:1fr auto auto 1fr/3fr 2fr;column-gap:24px}
+#title .scroll{grid-area:1/1/-1/2;margin-bottom:-4px}
+#start{grid-area:2/2}
+#title>.hint{grid-area:3/2}
+}
+
 /* A running turn: colour to every edge, and over it the topic, if it is shown. */
 #turn{position:fixed;inset:0;z-index:1;display:grid;place-items:center;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;background:var(--green)}
 #bar{position:absolute;inset:0;background:var(--light-green);transform:scale(0)}
 #turn[data-phase=orange]{background:var(--orange)}
 #turn[data-phase=orange] #bar{background:var(--light-orange)}
 #turn[data-phase=red],#turn[data-phase=red] #bar{background:var(--red)}
-/* White alone would drown in the light green and the light orange, so the letters have a dark edge. */
-#turn-topic{position:absolute;top:calc(16px + env(safe-area-inset-top));right:calc(16px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));left:calc(16px + env(safe-area-inset-left));display:flex;align-items:center;pointer-events:none}
-#words{flex:none;width:100%;color:#fff;font-weight:700;line-height:1.1;text-align:center;text-wrap:balance;-webkit-text-stroke:.07em #000;paint-order:stroke fill;stroke-linejoin:round}
+/* Tight lines, because on a phone on its side the height is what runs out; the
+   padding is room for a háček in the first line and a g in the last.
+   White alone would drown in the light green and the light orange, so the letters have a dark edge. */
+#turn-topic{position:absolute;top:calc(8px + env(safe-area-inset-top));right:calc(16px + env(safe-area-inset-right));bottom:calc(8px + env(safe-area-inset-bottom));left:calc(16px + env(safe-area-inset-left));display:flex;align-items:center;pointer-events:none}
+#words{flex:none;width:100%;color:#fff;font-weight:700;line-height:1;padding-block:.086em;text-align:center;text-wrap:balance;-webkit-text-stroke:.07em #000;paint-order:stroke fill;stroke-linejoin:round}
 #turn[data-phase=red] #turn-topic{display:none}
 #note{position:relative;padding:16px 24px;border-radius:16px;background:#000c;color:#fff;font-size:20px;font-weight:700;text-align:center;pointer-events:none}
 .track{width:200px;height:4px;margin:12px auto 0;border-radius:2px;background:#fff5;overflow:hidden}

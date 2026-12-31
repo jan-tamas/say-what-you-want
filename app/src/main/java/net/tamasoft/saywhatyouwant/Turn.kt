@@ -71,6 +71,19 @@ fun strikeGapMs(totalMs: Long, strikes: Int): Long =
  */
 fun giveUpAfterMs(totalMs: Long): Long = maxOf(10 * 60_000L, totalMs)
 
+/** An edge of the screen. */
+enum class Edge { BOTTOM, TOP, LEFT, RIGHT }
+
+/**
+ * The edge the bar grows from. It always runs between the two short sides,
+ * and keeps starting at the phone's own bottom edge when the phone is turned.
+ * [degrees] is how far the picture has turned on the phone: 0, 90, 180 or 270.
+ */
+fun barFrom(width: Int, height: Int, degrees: Int): Edge = when {
+    width > height -> if (degrees == 90) Edge.RIGHT else Edge.LEFT
+    else -> if (degrees == 180) Edge.TOP else Edge.BOTTOM
+}
+
 /** The next longer time the + button sets: finer steps for short turns. */
 fun stepUp(seconds: Int): Int {
     val step = when {

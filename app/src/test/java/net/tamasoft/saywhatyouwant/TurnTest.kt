@@ -115,4 +115,13 @@ class TurnTest {
         assertEquals("1:15", clockText(75))
         assertEquals("30:00", clockText(1800))
     }
+
+    @Test fun `the bar keeps starting at the phone's own bottom edge`() {
+        assertEquals(Edge.BOTTOM, barFrom(1080, 2400, 0))
+        assertEquals(Edge.RIGHT, barFrom(2400, 1080, 90))
+        assertEquals(Edge.TOP, barFrom(1080, 2400, 180))
+        assertEquals(Edge.LEFT, barFrom(2400, 1080, 270))
+        // A tablet whose natural position is on its side.
+        assertEquals(Edge.LEFT, barFrom(2560, 1600, 0))
+    }
 }

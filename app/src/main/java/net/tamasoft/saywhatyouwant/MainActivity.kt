@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -52,6 +53,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
@@ -60,6 +63,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
@@ -192,33 +196,67 @@ private fun TitleScreen(
     onStart: () -> Unit,
 ) {
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        Column(Modifier.safeDrawingPadding().padding(horizontal = 20.dp, vertical = 12.dp)) {
-            // Everything that is set once scrolls; the button pressed for every
-            // speaker stays in reach at the bottom.
-            Column(
-                Modifier.weight(1f).verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(texts.title, Modifier.weight(1f), style = MaterialTheme.typography.headlineMedium)
-                    LanguageMenu(texts, language, onLanguage)
+        // Everything that is set once scrolls; the button pressed for every
+        // speaker stays in reach.
+        SettingsAndStart(
+            Modifier.safeDrawingPadding().padding(horizontal = 20.dp, vertical = 12.dp),
+            settings = {
+                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(texts.title, Modifier.weight(1f), style = MaterialTheme.typography.headlineMedium)
+                        LanguageMenu(texts, language, onLanguage)
+                    }
+                    TopicCard(texts, drawnTopic, onDraw, ownTopic, onOwnTopic, onWrite, showTopic, onShowTopic)
+                    TimeSetting(texts, seconds, onSeconds)
+                    GongSetting(texts, bell, onBell, onListen)
+                    OutlinedButton(onRules, Modifier.fillMaxWidth()) { Text(texts.rulesButton) }
+                    Spacer(Modifier.height(4.dp))
                 }
-                TopicCard(texts, drawnTopic, onDraw, ownTopic, onOwnTopic, onWrite, showTopic, onShowTopic)
-                TimeSetting(texts, seconds, onSeconds)
-                GongSetting(texts, bell, onBell, onListen)
-                OutlinedButton(onRules, Modifier.fillMaxWidth()) { Text(texts.rulesButton) }
-                Spacer(Modifier.height(4.dp))
-            }
-            Spacer(Modifier.height(12.dp))
-            Button(onStart, Modifier.fillMaxWidth().height(76.dp), shape = RoundedCornerShape(20.dp)) {
-                Text("${texts.start}  ·  ${clockText(seconds)}", fontSize = 22.sp, fontWeight = FontWeight.Bold)
-            }
-            Text(
-                texts.startHint,
-                Modifier.fillMaxWidth().padding(top = 8.dp),
-                style = MaterialTheme.typography.bodySmall,
-                textAlign = TextAlign.Center,
-            )
+            },
+            start = {
+                Column {
+                    Button(
+                        onStart,
+                        Modifier.fillMaxWidth().height(76.dp),
+                        shape = RoundedCornerShape(20.dp),
+                        contentPadding = PaddingValues(horizontal = 12.dp),
+                    ) {
+                        Text("${texts.start}  ·  ${clockText(seconds)}", fontSize = 22.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                    }
+                    Text(
+                        texts.startHint,
+                        Modifier.fillMaxWidth().padding(top = 8.dp),
+                        style = MaterialTheme.typography.bodySmall,
+                        textAlign = TextAlign.Center,
+                    )
+                }
+            },
+        )
+    }
+}
+
+/**
+ * Upright, [start] stands under the [settings]; on a phone on its side, where
+ * the height is short, beside them. One layout and not two, so that turning
+ * the phone does not close the keyboard or lose the place in the list.
+ */
+@Composable
+private fun SettingsAndStart(modifier: Modifier, settings: @Composable () -> Unit, start: @Composable () -> Unit) {
+    val beside = LocalConfiguration.current.run { screenWidthDp > screenHeightDp && screenHeightDp < 520 }
+    Layout({ Box { settings() }; Box { start() } }, modifier.fillMaxSize()) { (first, second), room ->
+        val gap = (if (beside) 24 else 12).dp.roundToPx()
+        val width = room.maxWidth
+        val height = room.maxHeight
+        val startWidth = if (beside) (width - gap) * 2 / 5 else width
+        val button = second.measure(Constraints(startWidth, startWidth, 0, height))
+        val list = if (beside) {
+            first.measure(Constraints.fixed(width - gap - startWidth, height))
+        } else {
+            first.measure(Constraints.fixed(width, (height - gap - button.height).coerceAtLeast(0)))
+        }
+        layout(width, height) {
+            list.place(0, 0)
+            if (beside) button.place(width - startWidth, (height - button.height) / 2) else button.place(0, height - button.height)
         }
     }
 }
@@ -320,7 +358,7 @@ private fun TimeSetting(texts: Texts, seconds: Int, onSeconds: (Int) -> Unit) {
                     }
                 }
                 val modifier = Modifier.weight(1f)
-                val padding = androidx.compose.foundation.layout.PaddingValues(horizontal = 4.dp, vertical = 8.dp)
+                val padding = PaddingValues(horizontal = 4.dp, vertical = 8.dp)
                 if (preset == seconds) Button({ onSeconds(preset) }, modifier, contentPadding = padding) { label() }
                 else OutlinedButton({ onSeconds(preset) }, modifier, contentPadding = padding) { label() }
             }
